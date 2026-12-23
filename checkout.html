@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>购买 · 爆款 X 文章自动化工厂</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--paper:#f6f1e8;--ink:#17130e;--muted:#6f655a;--line:#ded4c5;--card:#fffdf8;--accent:#d2452c;--blue:#2563eb}
+  body{background:var(--paper);color:var(--ink);line-height:1.7;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .header{max-width:1080px;margin:0 auto;padding:26px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+  .back{font-size:13px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
+  .brand{font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+  .main{max-width:1080px;margin:0 auto;padding:36px 28px 60px;display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+  h1{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(28px,4vw,42px);line-height:1.15;margin:12px 0 10px;letter-spacing:-.02em}
+  .sub{font-size:14px;color:var(--muted)}
+  .price{display:flex;align-items:baseline;gap:10px;margin:22px 0 6px}
+  .price b{font-family:"Songti SC",serif;font-size:48px;line-height:1}
+  .price span{font-size:12px;color:var(--muted)}
+  .cover{width:100%;max-width:420px;border-radius:16px;border:1px solid var(--line);display:block;margin:22px 0}
+  .includes{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+  .includes h3{font-size:13px;margin-bottom:10px}
+  .includes ul{margin-left:18px;font-size:13.5px;line-height:2;color:#3d372f}
+
+  .pay-panel{position:sticky;top:24px}
+  .pay-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .pay-head h2{font-size:18px}
+  .alipay{font-size:11px;color:#1677ff;font-weight:700;background:#e8f1ff;padding:4px 10px;border-radius:999px}
+  .qr-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;margin:16px 0}
+  .qr-card img{width:100%;max-width:300px;display:block;margin:0 auto;border-radius:10px}
+  .qr-amount{display:inline-block;background:#e8f1ff;color:#1677ff;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .qr-card p{font-size:12px;color:var(--muted);margin-top:10px}
+  .steps{list-style:none;margin:18px 0 0}
+  .steps li{display:flex;gap:10px;font-size:13.5px;line-height:1.7;margin-bottom:10px}
+  .steps b{flex:0 0 22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:11px;display:grid;place-items:center;margin-top:2px}
+  .contact{background:#f8f4ec;border:1px dashed var(--line);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:13px}
+  .contact strong{display:block;margin-bottom:4px}
+  .contact span{color:var(--muted)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btn{display:inline-block;border:none;cursor:pointer;text-decoration:none;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px}
+  .btn-main{background:var(--ink);color:var(--paper)}
+  .btn-main:hover{background:var(--accent)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--ink)}
+  .note{font-size:11.5px;color:var(--muted);margin-top:16px;line-height:1.7}
+  .seller-note{margin-top:22px;font-size:12px;color:var(--muted)}
+  .seller-note summary{cursor:pointer;color:var(--accent);font-weight:700}
+  .seller-note p{margin-top:8px;line-height:1.8}
+
+  .unlock{display:none;margin-top:22px;border:1px solid var(--line);border-radius:18px;background:#fffdf8;padding:20px 18px}
+  .unlock.show{display:block;animation:unlockIn .3s ease}
+  @keyframes unlockIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .unlock-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#0f7a4a}
+  .unlock-head::before{content:"";width:16px;height:16px;border-radius:50%;background:#0f7a4a}
+  .unlock p.hint{font-size:12px;color:var(--muted);margin:6px 0 14px}
+  .use-step{display:flex;gap:10px;margin-bottom:14px}
+  .use-step b{flex:0 0 20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center;margin-top:2px}
+  .use-step div{font-size:13px;line-height:1.75}
+  .use-step strong{display:block;font-size:13px}
+  .use-step span{color:var(--muted);font-size:12.5px}
+  .dl-btn{display:block;text-align:center;background:var(--ink);color:#fff;text-decoration:none;font-size:13.5px;font-weight:800;padding:14px;border-radius:12px;margin:6px 0 4px}
+  .dl-btn:hover{background:#0f7a4a}
+  .dl-meta{text-align:center;font-size:11px;color:var(--muted);margin-bottom:12px}
+  .mini-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .mini-links a{flex:1 1 auto;text-align:center;font-size:12px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:9px 12px}
+  .mini-links a:hover{border-color:var(--ink)}
+  .trust{font-size:11px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:14px;line-height:1.7}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:12px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:860px){.main{grid-template-columns:1fr}.pay-panel{position:static}}
+  @media(max-width:560px){.header,.main{padding-left:18px;padding-right:18px}.panel{padding:22px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="back" href="preview.html">← 返回商品页</a>
+  <div class="brand">SKILLPAY · 即买即用</div>
+</div>
+
+<main class="main">
+  <section class="panel">
+    <div class="eyebrow">买断制 · 一次付费</div>
+    <h1>爆款 X 文章自动化工厂</h1>
+    <p class="sub">X 长文 + 六宫格封面 + 严格质检，一句话输入，直接出稿。</p>
+    <div class="price"><b>¥39.9</b><span>买断制 · 长期使用</span></div>
+    <img class="cover" src="sample-cover.png" alt="六宫格封面示例">
+    <div class="includes">
+      <h3>交付内容</h3>
+      <ul>
+        <li>1 个 SKILL.md 主流程</li>
+        <li>5 份参考文档：角度、平台、质检、示例、六宫格</li>
+        <li>1 个六宫格封面模板</li>
+        <li>1 个一键渲染脚本</li>
+        <li>1 份十部分买断手册（HTML，离线可读）</li>
+        <li>zip 文件，支付后本页立即下载</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel pay-panel">
+    <div class="pay-head">
+      <h2>支付宝扫码支付</h2>
+      <span class="alipay">推荐支付宝</span>
+    </div>
+    <p class="sub">固定金额 ¥39.90，扫码付款后即可下载使用。</p>
+
+    <div class="qr-card">
+      <div class="qr-amount">固定金额 ¥39.90</div>
+      <img src="alipay-qr.jpg" alt="支付宝收款二维码">
+      <p>打开支付宝「扫一扫」</p>
+    </div>
+
+    <ol class="steps">
+      <li><b>1</b><span>打开支付宝，扫描上方二维码。</span></li>
+      <li><b>2</b><span>确认金额为 <strong>¥39.90</strong>，直接支付。</span></li>
+      <li><b>3</b><span>支付完成后回到本页，无需保存截图。</span></li>
+      <li><b>4</b><span>点击「我已支付，立即开始使用」解锁下载。</span></li>
+    </ol>
+
+    <div class="actions">
+      <button class="btn btn-main" id="unlockBtn">我已支付，立即开始使用</button>
+      <button class="btn btn-ghost" id="copyOrder">复制订单信息</button>
+    </div>
+
+    <div class="unlock" id="unlock">
+      <div class="unlock-head">已解锁 · 开始使用</div>
+      <p class="hint">下载即用。若尚未完成付款，请先扫码支付后再领取。</p>
+
+      <div class="use-step">
+        <b>1</b>
+        <div><strong>下载 Skill 包</strong><span>压缩包内含 SKILL.md、5 份参考、十部分手册、六宫格模板与渲染脚本。</span></div>
+      </div>
+      <a class="dl-btn" id="downloadZip" href="viral-article-factory.zip" download>下载 viral-article-factory.zip</a>
+      <div class="dl-meta">12 个文件 · 约 55 KB · 解压即用</div>
+
+      <div class="use-step">
+        <b>2</b>
+        <div><strong>直接开始用</strong><span>网页版直接登录生成；在编辑器里则对助手说「用 viral-article-factory 写一篇关于〔主题〕的 X 长文」，会输出 10 个标题、三段式正文、六宫格封面和质检报告。</span></div>
+      </div>
+
+      <div class="mini-links">
+        <a href="../skill/content/handbook.html" target="_blank" rel="noopener">打开十部分手册</a>
+        <a href="../skill/content/handbook.html#grid" target="_blank" rel="noopener">只看十部分总览</a>
+      </div>
+
+      <p class="trust">付款后自助领取，不用等人工发货。下载或安装遇到问题，联系卖家：微信 [你的微信号] / 邮箱 [你的邮箱]，看到就会回复。</p>
+    </div>
+
+    <p class="note">
+      扫码支付 → 点击解锁 → 下载即用，全程不到 1 分钟。若已付款但没解锁，刷新页面再点一次即可。
+    </p>
+
+    <details class="seller-note">
+      <summary>卖家配置说明</summary>
+      <p>上架前把「[你的微信号]」「[你的邮箱]」替换成真实联系方式，并确认 <code>viral-article-factory.zip</code> 与本页放在同一目录。当前为静态页自助领取，不需要服务器。</p>
+    </details>
+  </section>
+</main>
+
+<div class="toast" id="toast">订单信息已复制</div>
+
+<script>
+  const orderText = "商品：爆款 X 文章自动化工厂\n金额：¥39.9\n支付时间：\n支付宝订单号：";
+  const btn = document.getElementById("copyOrder");
+  const toast = document.getElementById("toast");
+  const unlockBtn = document.getElementById("unlockBtn");
+  const unlock = document.getElementById("unlock");
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1600);
+  }
+
+  btn.addEventListener("click", () => copyText(orderText));
+
+  function revealUnlock(remember) {
+    unlock.classList.add("show");
+    unlockBtn.textContent = "已解锁 · 立即下载";
+    if (remember) { try { localStorage.setItem("vaf_paid", "1"); } catch (e) {} }
+    setTimeout(() => unlock.scrollIntoView({behavior: "smooth", block: "start"}), 60);
+  }
+
+  unlockBtn.addEventListener("click", () => revealUnlock(true));
+
+  try {
+    if (localStorage.getItem("vaf_paid") === "1") revealUnlock(false);
+  } catch (e) {}
+  if (location.hash === "#use") revealUnlock(false);
+</script>
+
+</body>
+</html>

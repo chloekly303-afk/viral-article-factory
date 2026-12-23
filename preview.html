@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>爆款 X 文章自动化工厂 · 作品效果预览</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --paper:#f6f1e8;--ink:#17130e;--muted:#6f655a;--line:#ded4c5;
+    --card:#fffdf8;--accent:#d2452c;--green:#1f7a4d;
+  }
+  body{
+    background:var(--paper);color:var(--ink);line-height:1.7;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hero{max-width:1180px;margin:0 auto;padding:72px 28px 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+  h1{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(38px,6vw,72px);line-height:1.05;margin:18px 0 16px;letter-spacing:-.02em}
+  .sub{font-size:clamp(15px,1.6vw,19px);color:var(--muted);max-width:640px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .chips span{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:999px;font-size:13px}
+  .hero-cta{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+  .buy-btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:700;transition:background .2s}
+  .buy-btn:hover{background:var(--accent)}
+  .hero-cta span{font-size:12px;color:var(--muted)}
+  main{max-width:1180px;margin:0 auto;padding:0 28px}
+  .section{padding:56px 0;border-bottom:1px solid var(--line)}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px;flex-wrap:wrap}
+  .num{font-family:ui-monospace,monospace;font-size:12px;color:var(--accent);letter-spacing:.1em}
+  h2{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(24px,3vw,34px);line-height:1.2}
+  .section-head p{color:var(--muted);font-size:14px;flex-basis:100%;margin-top:2px}
+  .platform-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+
+  .mock{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;box-shadow:0 18px 40px -28px rgba(23,19,14,.35)}
+  .mock-top{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);background:#f1ebe1}
+  .dot{width:8px;height:8px;border-radius:50%;background:#c9beb0}
+  .mock-body{padding:20px}
+
+  .wechat-title{font-family:"Songti SC",serif;font-size:21px;line-height:1.35;margin-bottom:6px}
+  .wechat-meta{font-size:11px;color:var(--muted);margin-bottom:14px}
+  .wechat-text{font-size:13px;line-height:1.9;color:#3d372f;max-height:330px;overflow:hidden;position:relative}
+  .wechat-text::after{content:"";position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,var(--card))}
+  .wechat-text h3{font-size:15px;margin:14px 0 6px}
+  .wechat-text p{margin-bottom:6px}
+
+  .xhs-cover{height:180px;background:linear-gradient(135deg,#f3d9c4,#e8b49a 60%,#d98d76);display:flex;flex-direction:column;justify-content:flex-end;padding:18px}
+  .xhs-cover b{font-size:22px;line-height:1.2;color:#2b1d17}
+  .xhs-note{padding:16px 18px}
+  .xhs-note p{font-size:13px;line-height:1.85;margin-bottom:8px;color:#3d372f}
+  .tag{display:inline-block;font-size:11px;color:#3b5b8c;background:#eef3fb;padding:3px 8px;border-radius:999px;margin:4px 4px 0 0}
+
+  .x-dark{background:#0f1419;color:#e7e9ea;border-color:#263238}
+  .x-head{display:flex;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid #263238}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+  .x-name{font-size:13px;font-weight:700}
+  .x-handle{font-size:12px;color:#8b98a5}
+  .x-thread{padding:14px 16px;font-size:12.5px;line-height:1.65}
+  .x-thread p{margin-bottom:10px;padding-left:12px;border-left:2px solid #2f3336}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .compare-card{border-radius:18px;padding:24px;border:1px solid var(--line);background:var(--card)}
+  .compare-card.bad{opacity:.88}
+  .compare-card.good{border-color:var(--accent);box-shadow:0 20px 50px -30px rgba(210,69,44,.5)}
+  .label{font-size:11px;letter-spacing:.12em;font-weight:700;margin-bottom:12px}
+  .bad .label{color:var(--muted)}
+  .good .label{color:var(--accent)}
+  .compare-card p{font-size:14px;line-height:1.85;color:#3d372f}
+  .compare-card ul{margin:10px 0 0 18px;font-size:13px;line-height:1.9;color:#3d372f}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .step b{display:block;font-family:ui-monospace,monospace;font-size:12px;color:var(--accent);margin-bottom:8px}
+  .step strong{font-size:15px;display:block;margin-bottom:4px}
+  .step span{font-size:12px;color:var(--muted);line-height:1.6}
+
+  .deliverables{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .d-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .d-card b{font-size:14px;display:block;margin-bottom:6px}
+  .d-card span{font-size:12px;color:var(--muted)}
+
+  .fit{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .fit-col{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+  .fit-col h3{font-size:16px;margin-bottom:12px}
+  .fit-col ul{margin-left:18px;font-size:13.5px;line-height:1.9;color:#3d372f}
+
+  .batch{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:stretch}
+  .batch-input,.batch-output{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .batch b{display:block;font-size:11px;letter-spacing:.12em;color:var(--accent);margin-bottom:10px}
+  .batch p{font-size:13px;line-height:2;color:#3d372f;font-family:ui-monospace,monospace}
+  .batch-arrow{display:grid;place-items:center;font-size:24px;color:var(--accent)}
+
+  .cover-shot{width:100%;max-width:716px;display:block;margin:0 auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 60px -40px rgba(23,19,14,.5)}
+  footer{max-width:1180px;margin:0 auto;padding:30px 28px 60px;color:var(--muted);font-size:12px}
+
+  @media(max-width:900px){
+    .platform-grid{grid-template-columns:1fr}
+    .compare,.fit,.batch{grid-template-columns:1fr}
+    .batch-arrow{transform:rotate(90deg)}
+    .steps,.deliverables{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:560px){
+    .steps,.deliverables{grid-template-columns:1fr}
+    .hero{padding-top:48px}
+    main{padding:0 18px}
+    .hero{padding-left:18px;padding-right:18px}
+    footer{padding-left:18px;padding-right:18px}
+  }
+
+  /* ===== 交互效果 ===== */
+  [data-theme="dark"]{--paper:#12100d;--ink:#f3ede3;--muted:#a89c8c;--line:#3a332b;--card:#1b1814}
+  [data-theme="dark"] .mock-top{background:#241f19}
+  [data-theme="dark"] .wechat-text,[data-theme="dark"] .compare-card p,
+  [data-theme="dark"] .compare-card ul,[data-theme="dark"] .fit-col ul,
+  [data-theme="dark"] .batch p,[data-theme="dark"] .xhs-note p{color:#d8cfc2}
+  [data-theme="dark"] .xhs-cover{filter:brightness(.88)}
+  [data-theme="dark"] .tag{background:#232c3a;color:#a9c0e0}
+  .theme-ripple{position:fixed;inset:0;z-index:9999;pointer-events:none}
+  .ghost-btn{border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;padding:11px 18px;border-radius:999px;cursor:pointer;font-weight:700;transition:border-color .2s,background .2s}
+  .ghost-btn:hover{border-color:var(--ink)}
+  .ghost-btn.sm{padding:8px 14px;font-size:12px}
+
+  .wechat-text{transition:max-height .42s cubic-bezier(.4,0,.2,1)}
+  .wechat-text::after{transition:opacity .25s}
+  .wechat-text.open::after{opacity:0}
+  .expand-btn{margin-top:8px;border:0;background:transparent;color:var(--accent);font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 0}
+  .expand-btn .chev{display:inline-block;transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+  .expand-btn.open .chev{transform:rotate(180deg)}
+
+  .runbar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:10px}
+  .runfill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#e0895f);border-radius:999px;transition:width .24s cubic-bezier(.34,1.56,.64,1)}
+  .runbar-meta{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .runbar-meta span{font-size:12px;color:var(--muted);font-family:ui-monospace,monospace}
+  .step{transition:border-color .25s,background .25s}
+  .step.done{border-color:var(--accent);background:rgba(210,69,44,.05)}
+
+  .fx-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .fx-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative}
+  .fx-card h3{font-size:14px;margin-bottom:4px}
+  .fx-desc{font-size:11.5px;color:var(--muted);margin-bottom:14px}
+  .fx-card.has-trash h3{padding-right:48px}
+
+  .sort-list{display:flex;flex-direction:column;gap:8px;touch-action:none;user-select:none}
+  .sort-item{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;cursor:grab;animation:bob 3.2s ease-in-out infinite;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+  .sort-item:nth-child(2){animation-delay:.3s}
+  .sort-item:nth-child(3){animation-delay:.6s}
+  .sort-item:nth-child(4){animation-delay:.9s}
+  .sort-item:nth-child(5){animation-delay:1.2s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+  .sort-list.paused .sort-item{animation-play-state:paused}
+  .sort-item.dragging{animation:none;transition:none;cursor:grabbing;box-shadow:0 16px 32px -14px rgba(0,0,0,.4);background:var(--card);z-index:2;position:relative}
+  .sort-item .grip{color:var(--muted);letter-spacing:-1px}
+
+  .check-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .check-item{display:flex;align-items:center;gap:10px;font-size:13px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer}
+  .check-box{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;flex:0 0 18px;transition:background .2s,border-color .2s,transform .34s cubic-bezier(.34,1.56,.64,1)}
+  .check-box::after{content:"";width:5px;height:9px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(45deg) scale(0);transition:transform .34s cubic-bezier(.34,1.56,.64,1);margin-top:-2px}
+  .check-item.checked .check-box{background:var(--green);border-color:var(--green);transform:scale(1.14)}
+  .check-item.checked .check-box::after{transform:rotate(45deg) scale(1)}
+
+  .slider-val{font-family:ui-monospace,monospace;font-size:12px;color:var(--accent);font-weight:700}
+  .slider{position:relative;height:36px;margin:6px 0 0;touch-action:none;cursor:pointer}
+  .slider-track{position:absolute;left:0;right:0;top:16px;height:4px;border-radius:999px;background:var(--line)}
+  .slider-fill{position:absolute;left:0;top:16px;height:4px;border-radius:999px;background:var(--accent);width:25%}
+  .slider-knob{position:absolute;top:8px;left:25%;width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:0 3px 8px rgba(0,0,0,.18);transform:translateX(-50%);transition:left .4s cubic-bezier(.3,1.6,.45,1)}
+  .slider-knob.dragging{transition:none}
+  .slider-ticks{position:relative;height:16px}
+  .slider-ticks span{position:absolute;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+
+  .switch-list{display:flex;flex-direction:column;gap:10px}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+  .switch{width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;border:0;cursor:pointer;transition:background .25s;flex:0 0 42px}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .28s cubic-bezier(.34,1.56,.64,1)}
+  .switch.on{background:var(--green)}
+  .switch.on::after{left:21px}
+  .switch-row.wobble{animation:wobble .5s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes wobble{0%{transform:translateX(0)}20%{transform:translateX(-4px)}45%{transform:translateX(3px)}70%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+
+  .trash-zone{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;font-size:16px;color:var(--muted);background:var(--paper)}
+  .record-list{display:flex;flex-direction:column;gap:8px}
+  .record{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+  .record button{border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+  .record button:hover{color:var(--accent)}
+
+  .stack-wrap{position:relative;height:236px;overflow:auto;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:10px 10px 60px;scrollbar-width:none}
+  .stack-wrap::-webkit-scrollbar{display:none}
+  .stack-card{position:sticky;top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;transform-origin:top center;will-change:transform}
+  .stack-card b{font-size:13px;display:block}
+  .stack-card span{font-size:11.5px;color:var(--muted)}
+  .stack-progress{font-size:11px;color:var(--muted);margin-top:8px;font-family:ui-monospace,monospace}
+
+  .xhs-note .tag{border:0;cursor:pointer;font-family:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s}
+  .xhs-note .tag.selected{background:var(--accent);color:#fff}
+
+  @media(max-width:900px){.fx-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">SKILL 作品效果预览 · 支持扫码购买</div>
+  <h1>爆款 X 文章自动化工厂</h1>
+  <p class="sub">一句话输入，自动出 X 长文、六宫格封面和质检报告。</p>
+  <div class="chips">
+    <span>X 长文</span>
+    <span>六宫格封面</span>
+    <span>严格质检</span>
+    <span>批量生成</span>
+  </div>
+  <div class="hero-cta">
+    <a class="buy-btn" href="checkout.html">立即购买 ¥39.9</a>
+    <button class="ghost-btn" id="themeBtn">切换深色</button>
+    <span>买断制 · 支付宝扫码</span>
+  </div>
+</header>
+
+<main>
+
+<section class="section">
+  <div class="section-head">
+    <span class="num">00</span>
+    <h2>六宫格封面</h2>
+    <p>716px 宽，2×3 卡片；编号、标签、标题、数据位一次排好</p>
+  </div>
+  <img class="cover-shot" src="sample-cover.png" alt="六宫格封面示例">
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="num">01</span>
+    <h2>同一条内容，三个平台的样子</h2>
+    <p>演示输入：项目天天延期，写一篇给项目经理看的文章</p>
+  </div>
+
+  <div class="platform-grid">
+
+    <article class="mock">
+      <div class="mock-top"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <div class="mock-body">
+        <div class="wechat-title">项目天天延期，问题不在执行力</div>
+        <div class="wechat-meta">原创 · 项目管理笔记 · 2026-11-25</div>
+        <div class="wechat-text">
+          <p>上周一个项目经理问我：团队每天加班，为什么项目还是延期？</p>
+          <p>我看了他的排期表，问题不在执行，而在他把三个不同性质的问题，当成了一个进度问题。</p>
+          <h3>一、延期不是做得慢，是决定晚</h3>
+          <p>需求评审拖了两周，开发周期被压缩两周。表面看是开发慢，实际是决定晚。项目里最贵的成本，不是人力，是等待。</p>
+          <h3>二、没有缓冲的排期，一定会崩</h3>
+          <p>把每个任务都排到 100%，等于假设所有人不生病、不请假。这不是计划，是赌。关键路径至少留 15% 缓冲。</p>
+          <h3>三、复盘只对事，不对人</h3>
+          <p>一旦复盘变成追责，没人会说真话。复盘只问：哪个决定晚了？哪个风险没人负责？哪个环节没有缓冲？</p>
+        </div>
+        <button class="expand-btn" id="expandBtn">展开全文 <span class="chev">▾</span></button>
+      </div>
+    </article>
+
+    <article class="mock">
+      <div class="xhs-cover"><b>项目延期 6 周<br>我只改了 3 件事</b></div>
+      <div class="xhs-note">
+        <p>不是团队不努力。<br>是我一直在解决错误的问题。</p>
+        <p>1️⃣ 把「催进度」改成「催决定」<br>每周只问：哪个决定还没人拍板？</p>
+        <p>2️⃣ 给关键路径留 15% 缓冲<br>排到 100% 的计划，一次请假就崩。</p>
+        <p>3️⃣ 复盘只对事，不对人<br>一问「谁的责任」，就没人说真话。</p>
+        <p>改完第 3 周，项目回到正轨。<br>不是更快了，是终于不再返工。</p>
+        <p>需要《项目延期自查表》的，评论区扣「自查」。</p>
+        <div>
+          <button class="tag">#项目管理</button>
+          <button class="tag">#职场干货</button>
+          <button class="tag">#复盘</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="mock x-dark">
+      <div class="x-head">
+        <div class="avatar">PM</div>
+        <div>
+          <div class="x-name">Project Notes</div>
+          <div class="x-handle">@projectnotes</div>
+        </div>
+      </div>
+      <div class="x-thread">
+        <p>Your project isn't late because your team is lazy.</p>
+        <p>It's late because decisions are late, risks are unowned, and the plan has zero buffer.</p>
+        <p>1/ Track decision latency, not just task progress.</p>
+        <p>2/ Put 15% buffer on the critical path.</p>
+        <p>3/ Ask 3 questions every Friday.</p>
+        <p>Follow + reply "CHECK" for the one-page checklist.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="num">02</span>
+    <h2>普通输出 vs 引擎输出</h2>
+    <p>差别不在词藻，在有没有钩子、归因和下一步动作</p>
+  </div>
+  <div class="compare">
+    <div class="compare-card bad">
+      <div class="label">普通 AI 输出</div>
+      <p>项目延期是项目管理中常见的问题。我们需要加强沟通协作，提高团队执行力，建立完善的项目管理制度，确保项目按时交付。</p>
+      <p style="margin-top:12px;color:var(--muted);font-size:12px">没有钩子，没有画面，没有可执行动作。</p>
+    </div>
+    <div class="compare-card good">
+      <div class="label">引擎输出</div>
+      <p><strong>项目天天延期，问题不在执行力。</strong></p>
+      <p>团队每天加班，真正拖慢项目的，是三个没人负责的决定：</p>
+      <ul>
+        <li>决定晚：评审拖两周，开发被压缩两周</li>
+        <li>风险没人管：出事才找人</li>
+        <li>排期没缓冲：一次请假就全盘崩</li>
+      </ul>
+      <p style="margin-top:10px">周五只问三个问题，下周一就能看到变化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="num">03</span>
+    <h2>9 步自动化流水线</h2>
+    <p>内部一次跑完，不逐步确认，只在最后交付成品</p>
+    <div class="runbar"><div class="runfill" id="runFill"></div></div>
+    <div class="runbar-meta">
+      <button class="ghost-btn sm" id="runBtn">跑一遍流水线</button>
+      <span id="runPct">0%</span>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><b>01</b><strong>解析输入</strong><span>主题、素材、读者、平台，缺失项用默认值</span></div>
+    <div class="step"><b>02</b><strong>定角度</strong><span>3 个角度，选冲突最强、最具体的一个</span></div>
+    <div class="step"><b>03</b><strong>出标题</strong><span>5 个，含数字、反差或结果</span></div>
+    <div class="step"><b>04</b><strong>选结构</strong><span>清单、复盘、揭秘、教程、观点、故事、对比</span></div>
+    <div class="step"><b>05</b><strong>写钩子</strong><span>前 3 行给结果、冲突或身份</span></div>
+    <div class="step"><b>06</b><strong>成稿</strong><span>按结构一次写完，不写提纲等确认</span></div>
+    <div class="step"><b>07</b><strong>自检重写</strong><span>10 条红线，只重写有问题的段落</span></div>
+    <div class="step"><b>08</b><strong>平台改写</strong><span>主平台 1 篇 + 分发平台 1 篇</span></div>
+    <div class="step"><b>09</b><strong>打包交付</strong><span>正文、备选、标题、金句、封面、标签</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="num">04</span>
+    <h2>一次输入，拿到这些</h2>
+    <p>不是一段文案，是一套可以直接发布的成品</p>
+  </div>
+  <div class="deliverables">
+    <div class="d-card"><b>主稿</b><span>按平台规则写好的完整正文</span></div>
+    <div class="d-card"><b>备选 ×2</b><span>换风格、换结构各一版</span></div>
+    <div class="d-card"><b>标题 ×5</b><span>数字、反差、结果，覆盖不同钩子</span></div>
+    <div class="d-card"><b>置顶金句</b><span>可单独发的一条</span></div>
+    <div class="d-card"><b>封面短句</b><span>≤ 12 字，直接做封面</span></div>
+    <div class="d-card"><b>话题标签</b><span>3–6 个，按平台匹配</span></div>
+    <div class="d-card"><b>六宫格封面</b><span>716×640，6 张卡，可直接发</span></div>
+    <div class="d-card"><b>发布建议</b><span>时间、配图、置顶评论、拆 thread</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <span class="num">05</span>
+    <h2>批量模式</h2>
+    <p>一行一个主题，直接出 N 篇成品和一份索引</p>
+  </div>
+  <div class="batch">
+    <div class="batch-input">
+      <b>输入</b>
+      <p>AI 工具测评<br>远程团队怎么管进度<br>项目复盘怎么做</p>
+    </div>
+    <div class="batch-arrow">→</div>
+    <div class="batch-output">
+      <b>输出</b>
+      <p>output/01-AI工具测评.md<br>output/02-远程团队怎么管进度.md<br>output/03-项目复盘怎么做.md<br>output/index.md</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fx">
+  <div class="section-head">
+    <span class="num">06</span>
+    <h2>交互体验</h2>
+    <p>可在本页直接操作：拖拽、勾选、滑杆、开关、删除、堆叠</p>
+  </div>
+  <div class="fx-grid">
+
+    <div class="fx-card">
+      <h3>拖拽排序 · 其余项自动让位</h3>
+      <p class="fx-desc">按住条目拖动，弹簧让位动画会随手指一起暂停</p>
+      <div class="sort-list" id="sortList">
+        <div class="sort-item"><span class="grip">≡</span>1. 在 X 上赚到第一笔 $100</div>
+        <div class="sort-item"><span class="grip">≡</span>2. AI 工具到底怎么选</div>
+        <div class="sort-item"><span class="grip">≡</span>3. 没用过 AI 写作怎么开始</div>
+        <div class="sort-item"><span class="grip">≡</span>4. 小工具怎么变成收入</div>
+        <div class="sort-item"><span class="grip">≡</span>5. 一堆资料怎么变成知识库</div>
+      </div>
+    </div>
+
+    <div class="fx-card">
+      <h3>批量勾选 · 逐个错峰打勾</h3>
+      <p class="fx-desc">点全选，勾会按顺序弹出，带轻微弹性放大</p>
+      <div class="check-list" id="checkList">
+        <div class="check-item"><span class="check-box"></span>10 个好奇心标题</div>
+        <div class="check-item"><span class="check-box"></span>三段式正文</div>
+        <div class="check-item"><span class="check-box"></span>六宫格封面文案</div>
+        <div class="check-item"><span class="check-box"></span>质检报告</div>
+        <div class="check-item"><span class="check-box"></span>发布建议</div>
+      </div>
+      <button class="ghost-btn sm" id="checkAll">全选</button>
+    </div>
+
+    <div class="fx-card">
+      <h3>滑杆吸附 · 惯性过冲再回弹</h3>
+      <p class="fx-desc">拖动松手后先冲过一点，再吸回最近刻度</p>
+      <div class="slider-val" id="sliderVal">1200 字</div>
+      <div class="slider" id="slider">
+        <div class="slider-track"></div>
+        <div class="slider-fill" id="sliderFill"></div>
+        <div class="slider-knob" id="sliderKnob"></div>
+      </div>
+      <div class="slider-ticks" id="sliderTicks"></div>
+    </div>
+
+    <div class="fx-card">
+      <h3>开关联动 · 同组涟漪震动</h3>
+      <p class="fx-desc">切换一个，其余开关只轻微震动，状态不变</p>
+      <div class="switch-list" id="switchList">
+        <div class="switch-row"><span>同步到 X</span><button class="switch on" aria-pressed="true"></button></div>
+        <div class="switch-row"><span>同步到公众号</span><button class="switch" aria-pressed="false"></button></div>
+        <div class="switch-row"><span>同步到小红书</span><button class="switch" aria-pressed="false"></button></div>
+      </div>
+    </div>
+
+    <div class="fx-card has-trash">
+      <h3>卡片删除 · 沿曲线飞走</h3>
+      <p class="fx-desc">向左上弧线飞入垃圾桶，同步缩小、旋转、淡出</p>
+      <div class="trash-zone">🗑</div>
+      <div class="record-list" id="recordList">
+        <div class="record"><span>2026-11-25 · 项目延期</span><button>删除</button></div>
+        <div class="record"><span>2026-11-24 · AI 工具测评</span><button>删除</button></div>
+        <div class="record"><span>2026-11-23 · 远程团队管理</span><button>删除</button></div>
+      </div>
+    </div>
+
+    <div class="fx-card">
+      <h3>卡片堆叠 · 滚动压缩</h3>
+      <p class="fx-desc">向上滑动，顶部卡片被后面的卡片压叠</p>
+      <div class="stack-wrap" id="stackWrap">
+        <div class="stack-card"><b>01 · 六宫格封面</b><span>716px 宽 · 6 张卡</span></div>
+        <div class="stack-card"><b>02 · X 长文主稿</b><span>三段式 · 去 AI 腔</span></div>
+        <div class="stack-card"><b>03 · 十部分手册</b><span>买断版 · 离线可读</span></div>
+        <div class="stack-card"><b>04 · 质检报告</b><span>8 项红线检查</span></div>
+        <div class="stack-card"><b>05 · 发布建议</b><span>时间 · 标签 · 置顶</span></div>
+        <div class="stack-card"><b>06 · 批量索引</b><span>一行一个主题</span></div>
+      </div>
+      <div class="stack-progress" id="stackProg">已浏览 1 / 6</div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section" style="border-bottom:none">
+  <div class="fit">
+    <div class="fit-col">
+      <h3>适合谁</h3>
+      <ul>
+        <li>每天要更新，但写一篇要 3 小时</li>
+        <li>一个主题要发 X、公众号、小红书</li>
+        <li>有素材，但不知道怎么写成文章</li>
+        <li>需要一次批量生成多篇初稿</li>
+      </ul>
+    </div>
+    <div class="fit-col">
+      <h3>不适合谁</h3>
+      <ul>
+        <li>要求每篇都必须爆，不接受概率</li>
+        <li>想洗稿、搬运、冒充他人</li>
+        <li>不愿意做事实核对和最终校对</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  本页为技能效果演示，案例与数据为虚构，不构成收益承诺。实际结果取决于执行、赛道与平台规则。
+</footer>
+
+<script>
+(function(){
+  var root = document.documentElement;
+
+  /* 1. 主题切换：从点击位置圆形扩散，只裁切不缩放 */
+  var themeBtn = document.getElementById("themeBtn");
+  if (themeBtn){
+    themeBtn.addEventListener("click", function(e){
+      var rect = themeBtn.getBoundingClientRect();
+      var x = e.clientX || rect.left + rect.width / 2;
+      var y = e.clientY || rect.top + rect.height / 2;
+      var toDark = root.getAttribute("data-theme") !== "dark";
+      var overlay = document.createElement("div");
+      overlay.className = "theme-ripple";
+      overlay.style.background = toDark ? "#12100d" : "#f6f1e8";
+      overlay.style.clipPath = "circle(0px at " + x + "px " + y + "px)";
+      document.body.appendChild(overlay);
+      var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 60;
+      requestAnimationFrame(function(){
+        overlay.style.transition = "clip-path .62s cubic-bezier(.4,0,.2,1)";
+        overlay.style.clipPath = "circle(" + r + "px at " + x + "px " + y + "px)";
+      });
+      setTimeout(function(){
+        if (toDark) root.setAttribute("data-theme", "dark");
+        else root.removeAttribute("data-theme");
+        themeBtn.textContent = toDark ? "切换浅色" : "切换深色";
+      }, 300);
+      setTimeout(function(){ overlay.remove(); }, 700);
+    });
+  }
+
+  /* 2. 拖拽排序：让位弹簧动画，拖动时暂停 */
+  var sortList = document.getElementById("sortList");
+  if (sortList){
+    var dragEl = null, startY = 0, startIndex = 0, shift = 0, itemH = 0;
+    var children = function(){ return Array.prototype.slice.call(sortList.children); };
+    sortList.addEventListener("pointerdown", function(e){
+      var item = e.target.closest(".sort-item");
+      if (!item) return;
+      dragEl = item;
+      item.setPointerCapture(e.pointerId);
+      sortList.classList.add("paused");
+      item.classList.add("dragging");
+      startY = e.clientY;
+      startIndex = children().indexOf(item);
+      itemH = item.offsetHeight + 8;
+      shift = 0;
+    });
+    sortList.addEventListener("pointermove", function(e){
+      if (!dragEl) return;
+      shift = e.clientY - startY;
+      dragEl.style.transform = "translateY(" + shift + "px)";
+      var target = startIndex + Math.round(shift / itemH);
+      target = Math.max(0, Math.min(children().length - 1, target));
+      children().forEach(function(child, idx){
+        if (child === dragEl) return;
+        var offset = 0;
+        if (target > startIndex && idx > startIndex && idx <= target) offset = -itemH;
+        if (target < startIndex && idx < startIndex && idx >= target) offset = itemH;
+        child.style.transform = offset ? "translateY(" + offset + "px)" : "";
+      });
+    });
+    function endDrag(){
+      if (!dragEl) return;
+      var target = startIndex + Math.round(shift / itemH);
+      target = Math.max(0, Math.min(children().length - 1, target));
+      children().forEach(function(c){ c.style.transform = ""; });
+      dragEl.classList.remove("dragging");
+      dragEl.style.transform = "";
+      if (target !== startIndex){
+        var ref = children()[target];
+        if (target > startIndex) sortList.insertBefore(dragEl, ref.nextSibling);
+        else sortList.insertBefore(dragEl, ref);
+      }
+      sortList.classList.remove("paused");
+      dragEl = null;
+    }
+    sortList.addEventListener("pointerup", endDrag);
+    sortList.addEventListener("pointercancel", endDrag);
+  }
+
+  /* 3. 批量勾选：错峰打勾 + 弹性放大 */
+  var checkList = document.getElementById("checkList");
+  var checkAll = document.getElementById("checkAll");
+  if (checkList && checkAll){
+    checkList.addEventListener("click", function(e){
+      var item = e.target.closest(".check-item");
+      if (item) item.classList.toggle("checked");
+    });
+    checkAll.addEventListener("click", function(){
+      var items = Array.prototype.slice.call(checkList.children);
+      var allOn = items.every(function(i){ return i.classList.contains("checked"); });
+      items.forEach(function(item, idx){
+        setTimeout(function(){
+          if (allOn) item.classList.remove("checked");
+          else item.classList.add("checked");
+        }, idx * 70);
+      });
+      checkAll.textContent = allOn ? "全选" : "清空";
+    });
+  }
+
+  /* 4. 滑杆吸附：过冲后回弹到刻度 */
+  var slider = document.getElementById("slider");
+  if (slider){
+    var ticks = [800, 1200, 1600, 2000, 2600];
+    var knob = document.getElementById("sliderKnob");
+    var fill = document.getElementById("sliderFill");
+    var valEl = document.getElementById("sliderVal");
+    var ticksEl = document.getElementById("sliderTicks");
+    ticks.forEach(function(t, i){
+      var s = document.createElement("span");
+      s.textContent = (t / 1000).toFixed(1).replace(".0", "") + "k";
+      s.style.left = (i / (ticks.length - 1) * 100) + "%";
+      ticksEl.appendChild(s);
+    });
+    var dragging = false, rect = null, curP = 0.25;
+    function paint(p){
+      knob.style.left = (p * 100) + "%";
+      fill.style.width = (p * 100) + "%";
+    }
+    function fmt(p){
+      return Math.round((ticks[0] + p * (ticks[ticks.length - 1] - ticks[0])) / 100) * 100 + " 字";
+    }
+    slider.addEventListener("pointerdown", function(e){
+      rect = slider.getBoundingClientRect();
+      dragging = true;
+      knob.classList.add("dragging");
+      curP = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      paint(curP);
+      valEl.textContent = fmt(curP);
+      slider.setPointerCapture(e.pointerId);
+    });
+    slider.addEventListener("pointermove", function(e){
+      if (!dragging) return;
+      curP = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      paint(curP);
+      valEl.textContent = fmt(curP);
+    });
+    function release(){
+      if (!dragging) return;
+      dragging = false;
+      var idx = Math.round(curP * (ticks.length - 1));
+      var targetP = idx / (ticks.length - 1);
+      var overP = Math.max(0, Math.min(1, curP + (targetP - curP) * 1.3));
+      knob.classList.remove("dragging");
+      paint(overP);
+      setTimeout(function(){
+        paint(targetP);
+        valEl.textContent = ticks[idx] + " 字";
+      }, 150);
+    }
+    slider.addEventListener("pointerup", release);
+    slider.addEventListener("pointercancel", release);
+  }
+
+  /* 5. 文本展开：高度平滑 + 箭头旋转 */
+  var wechatText = document.querySelector(".wechat-text");
+  var expandBtn = document.getElementById("expandBtn");
+  if (wechatText && expandBtn){
+    expandBtn.addEventListener("click", function(){
+      var open = !wechatText.classList.contains("open");
+      if (open){
+        wechatText.style.maxHeight = wechatText.scrollHeight + "px";
+        wechatText.classList.add("open");
+        setTimeout(function(){
+          if (wechatText.classList.contains("open")) wechatText.style.maxHeight = "none";
+        }, 440);
+      } else {
+        wechatText.style.maxHeight = wechatText.scrollHeight + "px";
+        requestAnimationFrame(function(){ wechatText.style.maxHeight = "330px"; });
+        wechatText.classList.remove("open");
+      }
+      expandBtn.classList.toggle("open", open);
+      expandBtn.firstChild.nodeValue = open ? "收起 " : "展开全文 ";
+    });
+  }
+
+  /* 6. 步骤进度条：先超调再回弹 */
+  var runBtn = document.getElementById("runBtn");
+  var runFill = document.getElementById("runFill");
+  var runPct = document.getElementById("runPct");
+  if (runBtn){
+    runBtn.addEventListener("click", function(){
+      if (runBtn.disabled) return;
+      runBtn.disabled = true;
+      var steps = document.querySelectorAll(".steps .step");
+      runFill.style.width = "0%";
+      runPct.textContent = "0%";
+      steps.forEach(function(s){ s.classList.remove("done"); });
+      var i = 0;
+      var timer = setInterval(function(){
+        i++;
+        runPct.textContent = Math.round(i / steps.length * 100) + "%";
+        runFill.style.width = (i / steps.length * 106) + "%";
+        if (steps[i - 1]) steps[i - 1].classList.add("done");
+        if (i >= steps.length){
+          clearInterval(timer);
+          setTimeout(function(){
+            runFill.style.width = "100%";
+            runPct.textContent = "100%";
+            runBtn.disabled = false;
+          }, 180);
+        }
+      }, 130);
+    });
+  }
+
+  /* 7. 开关联动：其他开关只震动，不改状态 */
+  var switchList = document.getElementById("switchList");
+  if (switchList){
+    switchList.addEventListener("click", function(e){
+      var sw = e.target.closest(".switch");
+      if (!sw) return;
+      var on = sw.classList.toggle("on");
+      sw.setAttribute("aria-pressed", on ? "true" : "false");
+      Array.prototype.forEach.call(switchList.querySelectorAll(".switch-row"), function(row){
+        if (row.contains(sw)) return;
+        row.classList.remove("wobble");
+        void row.offsetWidth;
+        row.classList.add("wobble");
+      });
+    });
+  }
+
+  /* 8. 卡片删除：弧线飞向垃圾桶，缩小旋转淡出 */
+  var recordList = document.getElementById("recordList");
+  var trash = document.querySelector(".trash-zone");
+  if (recordList && trash){
+    recordList.addEventListener("click", function(e){
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      var rec = btn.closest(".record");
+      var r1 = rec.getBoundingClientRect();
+      var r2 = trash.getBoundingClientRect();
+      var dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
+      var dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
+      var midX = dx * 0.45;
+      var midY = dy * 0.45 - 70;
+      var anim = rec.animate([
+        { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1, offset: 0 },
+        { transform: "translate(" + midX + "px," + midY + "px) scale(.72) rotate(-14deg)", opacity: .85, offset: .58 },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(.12) rotate(26deg)", opacity: 0, offset: 1 }
+      ], { duration: 540, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+      anim.onfinish = function(){ rec.remove(); };
+    });
+  }
+
+  /* 9. 卡片堆叠：滚动压缩 + 进度提示 */
+  var stackWrap = document.getElementById("stackWrap");
+  if (stackWrap){
+    var cards = Array.prototype.slice.call(stackWrap.querySelectorAll(".stack-card"));
+    var prog = document.getElementById("stackProg");
+    cards.forEach(function(c, i){ c.style.top = (8 + i * 6) + "px"; });
+    stackWrap.addEventListener("scroll", function(){
+      var st = stackWrap.scrollTop;
+      var seen = 1;
+      cards.forEach(function(c, i){
+        var d = Math.max(0, st - i * 42);
+        c.style.transform = "scale(" + (1 - Math.min(d / 900, .08)) + ")";
+        c.style.opacity = String(1 - Math.min(d / 1600, .28));
+        if (st >= i * 42) seen = i + 1;
+      });
+      if (prog) prog.textContent = "已浏览 " + Math.min(seen, cards.length) + " / " + cards.length;
+    });
+  }
+
+  /* 10. 标签选择：选中放大，周边让位 */
+  var tagBtns = Array.prototype.slice.call(document.querySelectorAll(".xhs-note .tag"));
+  tagBtns.forEach(function(tag, i){
+    tag.addEventListener("click", function(){
+      var on = tag.classList.toggle("selected");
+      tag.style.transform = on ? "scale(1.08)" : "";
+      tagBtns.forEach(function(t, j){
+        if (t === tag) return;
+        if (!on) { t.style.transform = ""; return; }
+        t.style.transform = "translateX(" + (j > i ? 5 : -5) + "px)";
+      });
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

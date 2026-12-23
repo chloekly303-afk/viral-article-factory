@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>爆款内容生产线 · 十部分实战手册</title>
+<style>
+  :root{
+    --bg:#F4F0E7;
+    --paper:#FFFDF8;
+    --ink:#15171A;
+    --muted:#6D675C;
+    --line:#DCD3C3;
+    --accent:#A9803F;
+    --accent-soft:#F0E4CE;
+    --deep:#18211E;
+    --deep-2:#0F1613;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-size:15px;line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent);color:#fff}
+
+  .progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:100}
+
+  .hero{
+    position:relative;min-height:92vh;overflow:hidden;
+    padding:clamp(28px,5vw,56px) clamp(22px,6vw,96px) clamp(28px,4vw,44px);
+    display:flex;flex-direction:column;justify-content:space-between;
+    background:
+      radial-gradient(1200px 600px at 82% 8%, rgba(169,128,63,.20), transparent 62%),
+      radial-gradient(900px 520px at 8% 92%, rgba(169,128,63,.12), transparent 60%),
+      linear-gradient(158deg,#1D2824 0%,#121A17 58%,#0B100E 100%);
+    color:#F7F2E8;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:72px 72px;
+    -webkit-mask-image:linear-gradient(to bottom,#000,transparent 78%);
+    mask-image:linear-gradient(to bottom,#000,transparent 78%);
+  }
+  .hero-top,.hero-main,.hero-foot{position:relative;z-index:1}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#CFC6B4}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.08em;text-transform:none;font-size:14px;color:#F7F2E8}
+  .brand-mark{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid rgba(199,166,106,.55);color:var(--accent);font-size:11px;transform:rotate(45deg)}
+  .brand-mark span{transform:rotate(-45deg)}
+  .edition{border:1px solid rgba(199,166,106,.4);padding:6px 12px;color:#D8C9AC;font-size:10px;letter-spacing:.14em}
+  .hero-main{max-width:1000px;padding:clamp(32px,7vh,80px) 0}
+  .kicker{font-size:11px;letter-spacing:.3em;color:var(--accent);margin:0 0 clamp(18px,3vh,30px);text-transform:uppercase}
+  .hero h1{
+    font-family:var(--serif);font-weight:600;
+    font-size:clamp(54px,10.5vw,132px);line-height:.94;letter-spacing:-.025em;
+    margin:0 0 clamp(20px,3vh,32px);
+  }
+  .hero h1 em{font-style:normal;color:#C9A35F}
+  .hero-sub{font-size:clamp(14px,1.6vw,18px);color:#CFC6B4;max-width:560px;margin:0 0 clamp(24px,4vh,36px);line-height:1.9}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:14px 28px;font-size:12px;letter-spacing:.08em;color:#AFA694}
+  .hero-meta b{color:#F7F2E8;font-weight:600}
+  .hero-foot{display:flex;flex-wrap:wrap;gap:12px 32px;border-top:1px solid rgba(199,166,106,.28);padding-top:18px;font-size:11px;letter-spacing:.14em;color:#AFA694;text-transform:uppercase}
+  .hero-foot span{display:flex;align-items:center;gap:8px}
+  .hero-foot span::before{content:"";width:4px;height:4px;background:var(--accent);display:inline-block;transform:rotate(45deg)}
+
+  .layout{
+    display:grid;grid-template-columns:260px minmax(0,1fr);
+    gap:clamp(32px,5vw,80px);max-width:1220px;margin:0 auto;
+    padding:clamp(48px,7vw,96px) clamp(20px,5vw,48px);
+  }
+  .toc{position:sticky;top:32px;align-self:start;max-height:calc(100vh - 64px);overflow:auto;padding-right:6px}
+  .toc-title{font-size:10px;letter-spacing:.24em;color:var(--accent);text-transform:uppercase;margin:0 0 16px}
+  .toc nav{display:block}
+  .toc a{
+    display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;
+    padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);
+    transition:color .2s ease;
+  }
+  .toc a .n{font-family:var(--serif);font-size:11px;color:var(--accent);padding-top:2px}
+  .toc a .t{font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .toc a:hover .t,.toc a.active .t{color:var(--ink);font-weight:600}
+  .toc a.active{border-bottom-color:var(--accent)}
+  .toc-note{margin-top:20px;font-size:11px;line-height:1.8;color:#8A8478;border-left:1px solid var(--line);padding-left:12px}
+
+  .intro{max-width:780px;margin-bottom:clamp(32px,5vw,56px)}
+  .intro .eyebrow{font-size:10px;letter-spacing:.24em;color:var(--accent);text-transform:uppercase;margin:0 0 12px}
+  .intro h2{font-family:var(--serif);font-size:clamp(26px,3.4vw,40px);line-height:1.3;margin:0 0 16px;font-weight:600}
+  .intro p{color:var(--muted);margin:0 0 12px}
+
+  .parts-grid{margin:0 0 clamp(36px,5vw,56px)}
+  .grid-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+  .grid-head h2{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0;font-weight:600}
+  .grid-head span{font-size:10px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .part-card{
+    position:relative;display:flex;flex-direction:column;min-height:158px;
+    padding:20px;background:var(--paper);border:1px solid var(--line);
+    text-decoration:none;color:var(--ink);
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+  }
+  .part-card::before{content:"";position:absolute;top:0;left:0;width:36px;height:2px;background:var(--accent)}
+  .part-card:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 14px 30px rgba(22,24,28,.06)}
+  .part-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+  .part-no{font-family:var(--serif);font-size:24px;line-height:1;color:var(--accent)}
+  .part-tag{font-size:9px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;text-align:right}
+  .part-card h3{font-family:var(--serif);font-size:clamp(16px,1.6vw,20px);line-height:1.4;margin:0 0 6px;font-weight:600}
+  .part-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.7}
+  .part-foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;font-size:9px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+  .part-card.is-placeholder{opacity:.62;border-style:dashed}
+  .part-card.is-placeholder::before{background:var(--line)}
+
+  .chapter{
+    background:var(--paper);border:1px solid var(--line);border-radius:2px;
+    padding:clamp(26px,4vw,56px);margin-bottom:30px;
+    box-shadow:0 18px 50px rgba(22,24,28,.045);
+    scroll-margin-top:24px;
+  }
+  .chapter-head{display:flex;gap:clamp(14px,2vw,24px);align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:30px}
+  .chapter-num{font-family:var(--serif);font-size:clamp(38px,5.4vw,68px);line-height:1;color:var(--accent);font-weight:600;min-width:1.6em}
+  .chapter-tag{font-size:10px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+  .chapter h2{font-family:var(--serif);font-size:clamp(24px,3.2vw,38px);line-height:1.28;margin:0 0 8px;font-weight:600}
+  .chapter .sub{color:var(--muted);font-size:13px;letter-spacing:.02em}
+  .promise{font-size:14px;color:var(--muted);border-left:2px solid var(--accent);padding-left:14px;margin:0 0 28px}
+  .hook{font-family:var(--serif);font-size:clamp(17px,2.1vw,23px);line-height:1.75;color:var(--ink);margin:0 0 30px;padding:0}
+  .sec-label{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.2em;color:var(--accent);margin:32px 0 14px;text-transform:uppercase}
+  .sec-label::after{content:"";height:1px;flex:1;background:var(--line)}
+  .body-p{color:#3E3B35;margin:0 0 12px;font-size:14.5px;line-height:1.95}
+  .steps{display:grid;gap:0}
+  .step{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .i{font-family:var(--serif);font-size:16px;color:var(--accent);padding-top:1px}
+  .step h4{margin:0 0 4px;font-size:14.5px;font-weight:700}
+  .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.85}
+  details{border-bottom:1px solid var(--line);padding:12px 0}
+  summary{cursor:pointer;font-weight:600;font-size:13.5px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--accent);font-size:16px;line-height:1}
+  details[open] summary::after{content:"−"}
+  details p{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.85}
+  .quote{
+    font-family:var(--serif);font-size:clamp(17px,2.3vw,25px);line-height:1.7;color:var(--ink);
+    border-left:3px solid var(--accent);padding:8px 0 8px 20px;margin:36px 0 28px;
+  }
+  .cta{display:inline-block;background:var(--ink);color:#fff;padding:12px 18px;font-size:12.5px;letter-spacing:.03em;text-decoration:none;border-radius:2px}
+  .automation{background:var(--deep);color:#F3EEE3;padding:20px 22px;margin-top:28px;border-radius:2px}
+  .automation .label{font-size:10px;letter-spacing:.2em;color:var(--accent);margin-bottom:8px;text-transform:uppercase}
+  .automation p{margin:0;font-size:13px;line-height:1.85;color:#D8D2C6}
+  .materials{display:flex;flex-wrap:wrap;gap:8px}
+  .materials span{
+    font-size:12px;line-height:1.6;color:#4A463E;background:var(--accent-soft);
+    border:1px solid rgba(169,128,63,.28);padding:7px 12px;border-radius:2px;
+  }
+  .checklist{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .checklist li{position:relative;padding-left:26px;font-size:13.5px;line-height:1.8;color:#3E3B35}
+  .checklist li::before{
+    content:"";position:absolute;left:0;top:.45em;width:11px;height:11px;
+    border:1.5px solid var(--accent);border-radius:1px;
+  }
+  .full-script{
+    display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+    font-size:12px;letter-spacing:.06em;color:var(--accent);text-decoration:none;
+    border-bottom:1px solid rgba(169,128,63,.45);padding-bottom:3px;
+  }
+  .full-script:hover{color:var(--ink);border-bottom-color:var(--ink)}
+  .is-placeholder{border-style:dashed;background:#FBF8F1;box-shadow:none}
+  .is-placeholder .chapter-num{color:#C9BFA9}
+  .placeholder-note{margin-top:8px;padding:18px 20px;border:1px dashed var(--line);color:var(--muted);font-size:13.5px;line-height:1.8;background:#F7F1E5}
+
+  footer{max-width:1220px;margin:0 auto;padding:0 clamp(20px,5vw,48px) 56px;color:#8A8478;font-size:11.5px;letter-spacing:.04em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+  @media (max-width:960px){
+    .layout{grid-template-columns:1fr;gap:28px}
+    .toc{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:20px}
+    .toc nav{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+    .chapter-head{flex-direction:column;gap:6px}
+    .chapter-num{min-width:0}
+  }
+  @media (max-width:560px){
+    .toc nav{grid-template-columns:1fr}
+    .chapter{padding:22px 18px}
+    .hero{min-height:auto}
+  }
+  @media print{
+    body{background:#fff}
+    .hero{min-height:auto;background:#fff;color:#111;padding:24px}
+    .hero::after{display:none}
+    .hero-sub,.hero-meta,.hero-foot,.edition{color:#444}
+    .toc,.progress,.automation{display:none}
+    .layout{display:block;padding:0}
+    .intro{padding:24px}
+    .chapter{box-shadow:none;border:0;padding:24px;page-break-before:always}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="hero">
+  <div class="hero-top">
+    <div class="brand"><span class="brand-mark"><span>◆</span></span><span id="brand">你的品牌</span></div>
+    <div class="edition" id="edition">买断版 · 2026</div>
+  </div>
+
+  <div class="hero-main">
+    <p class="kicker">10 PARTS · 买断后专享</p>
+    <h1>爆款内容<br><em>生产线</em></h1>
+    <p class="hero-sub" id="tagline">把 AI 变成你的内容生产线</p>
+    <div class="hero-meta">
+      <span>作者 <b id="author">你的名字</b></span>
+      <span id="handle">@yourhandle</span>
+      <span>10 部分全部开放</span>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <span>十部分实战手册</span>
+    <span>自动化生成指令</span>
+    <span>可替换品牌与强调色</span>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="toc">
+    <p class="toc-title">Contents / 目录</p>
+    <nav id="toc"></nav>
+    <div class="toc-note">这本手册随 Skill 一起交付。购买后阅读，不对外公开全文。</div>
+  </aside>
+
+  <div class="content">
+    <section class="intro">
+      <p class="eyebrow">How to use</p>
+      <h2>先读，再让 Skill 替你写。</h2>
+      <p>十部分是一条完整路径：先赚到第一笔，再选工具、学写作、做产品、接收款，最后用定价、引流、交付、合规把生意做长久。每一部分末尾都有一条「让 Skill 执行」指令，读完就能直接生成文章和封面。</p>
+      <p>第 1–6 部分是核心方法，第 7–10 部分是定价报价、冷启动引流、交付复购、合规复利四个延伸模块，十部分均已全部填满，并各自附带配套物料与通关自检清单。</p>
+    </section>
+
+    <section class="parts-grid">
+      <div class="grid-head">
+        <h2>十部分总览</h2>
+        <span>10 PARTS · 6 核心 + 4 延伸</span>
+      </div>
+      <div class="grid" id="parts-grid"></div>
+    </section>
+
+    <div id="chapters"></div>
+  </div>
+</main>
+
+<footer>
+  <span id="footer-brand">你的品牌 · 爆款内容生产线</span>
+  <span>本手册为买断版内容，请勿公开传播</span>
+</footer>
+
+<script src="handbook-data.js"></script>
+<script>
+(function(){
+  var data = window.HANDBOOK;
+  if (!data) return;
+  var profile = data.profile || {};
+  var accent = profile.accent || "#A9803F";
+  document.documentElement.style.setProperty("--accent", accent);
+
+  function setText(id, value){
+    var el = document.getElementById(id);
+    if (el && value) el.textContent = value;
+  }
+  setText("brand", profile.brand);
+  setText("edition", profile.edition);
+  setText("tagline", profile.tagline);
+  setText("author", profile.author);
+  setText("handle", profile.handle);
+  if (!profile.handle){
+    var handleEl = document.getElementById("handle");
+    if (handleEl) handleEl.style.display = "none";
+  }
+  setText("footer-brand", (profile.brand || "你的品牌") + " · 爆款内容生产线");
+
+  var toc = document.getElementById("toc");
+  var chaptersEl = document.getElementById("chapters");
+  var grid = document.getElementById("parts-grid");
+
+  (data.chapters || []).forEach(function(c){
+    var num = String(c.id).padStart(2, "0");
+    var a = document.createElement("a");
+    a.href = "#part-" + c.id;
+    a.innerHTML = '<span class="n">' + num + '</span><span class="t">' + c.tag + ' · ' + c.title + '</span>';
+    toc.appendChild(a);
+
+    if (grid){
+      var card = document.createElement("a");
+      card.href = "#part-" + c.id;
+      card.className = "part-card" + (c.placeholder ? " is-placeholder" : "");
+      card.innerHTML = '<div class="part-top"><span class="part-no">' + num + '</span><span class="part-tag">' + c.tag + '</span></div>'
+        + '<h3>' + c.title + '</h3><p>' + c.subtitle + '</p>'
+        + '<div class="part-foot"><span>' + (c.placeholder ? "待补充" : "阅读") + '</span><span>→</span></div>';
+      grid.appendChild(card);
+    }
+
+    var art = document.createElement("article");
+    art.className = "chapter" + (c.placeholder ? " is-placeholder" : "");
+    art.id = "part-" + c.id;
+
+    var html = ''
+      + '<div class="chapter-head">'
+      +   '<div class="chapter-num">' + num + '</div>'
+      +   '<div>'
+      +     '<div class="chapter-tag">' + c.tag + '</div>'
+      +     '<h2>' + c.title + '</h2>'
+      +     '<div class="sub">' + c.subtitle + '</div>'
+      +   '</div>'
+      + '</div>';
+
+    if (c.placeholder){
+      html += '<div class="placeholder-note">' + (c.note || "内容待补充。") + '</div>';
+    } else {
+      html += '<p class="promise">' + c.promise + '</p>';
+      html += '<blockquote class="hook">' + c.hook + '</blockquote>';
+      html += '<div class="sec-label"><span>01</span> 是什么</div>';
+      html += (c.what || []).map(function(p){ return '<p class="body-p">' + p + '</p>'; }).join("");
+      html += '<div class="sec-label"><span>02</span> 怎么做</div><div class="steps">';
+      html += (c.steps || []).map(function(s, i){
+        return '<div class="step"><div class="i">' + String(i + 1).padStart(2, "0") + '</div><div><h4>' + s.t + '</h4><p>' + s.d + '</p></div></div>';
+      }).join("");
+      html += '</div>';
+      html += '<div class="sec-label"><span>03</span> 常见问题</div>';
+      html += (c.faq || []).map(function(f){
+        return '<details><summary>' + f.q + '</summary><p>' + f.a + '</p></details>';
+      }).join("");
+      html += '<div class="sec-label"><span>04</span> 配套物料</div><div class="materials">';
+      html += (c.materials || []).map(function(m){ return '<span>' + m + '</span>'; }).join("");
+      html += '</div>';
+      html += '<div class="sec-label"><span>05</span> 通关自检</div><ul class="checklist">';
+      html += (c.selfCheck || []).map(function(s){ return '<li>' + s + '</li>'; }).join("");
+      html += '</ul>';
+      html += '<blockquote class="quote">' + c.quote + '</blockquote>';
+      html += '<span class="cta">' + c.cta + '</span>';
+      html += '<div class="automation"><div class="label">让 Skill 执行</div><p>' + c.automation + '</p></div>';
+      html += '<a class="full-script" href="ten-modules.md">查看本部分完整脚本 → ten-modules.md</a>';
+    }
+
+    art.innerHTML = html;
+    chaptersEl.appendChild(art);
+  });
+
+  var progress = document.getElementById("progress");
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    progress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  if ("IntersectionObserver" in window){
+    var links = Array.prototype.slice.call(toc.querySelectorAll("a"));
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (!entry.isIntersecting) return;
+        links.forEach(function(link){
+          link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id);
+        });
+      });
+    }, {rootMargin:"-18% 0px -68% 0px"});
+    document.querySelectorAll(".chapter").forEach(function(ch){ observer.observe(ch); });
+  }
+
+  if (location.hash){
+    setTimeout(function(){
+      var target = document.querySelector(location.hash);
+      if (target){
+        document.documentElement.style.scrollBehavior = "auto";
+        target.scrollIntoView({block:"start"});
+      }
+    }, 120);
+  }
+
+  var params = new URLSearchParams(location.search);
+  var hashMode = (location.hash || "").replace(/^#/, "");
+  var only = params.get("only");
+  if (!only && /^only-\d+$/.test(hashMode)) only = hashMode.split("-")[1];
+  if (only){
+    var hero = document.querySelector(".hero");
+    var tocEl = document.querySelector(".toc");
+    var introEl = document.querySelector(".intro");
+    if (hero) hero.style.display = "none";
+    if (tocEl) tocEl.style.display = "none";
+    if (introEl) introEl.style.display = "none";
+    var layoutEl = document.querySelector(".layout");
+    if (layoutEl) layoutEl.style.display = "block";
+    var partsGrid = document.querySelector(".parts-grid");
+    if (partsGrid) partsGrid.style.display = "none";
+    document.querySelectorAll(".chapter").forEach(function(ch){
+      if (ch.id !== "part-" + only) ch.style.display = "none";
+    });
+  }
+
+  var gridOnly = params.get("grid");
+  if (!gridOnly && hashMode === "grid") gridOnly = "1";
+  if (gridOnly){
+    var hero2 = document.querySelector(".hero");
+    var toc2 = document.querySelector(".toc");
+    var intro2 = document.querySelector(".intro");
+    if (hero2) hero2.style.display = "none";
+    if (toc2) toc2.style.display = "none";
+    if (intro2) intro2.style.display = "none";
+    var layout2 = document.querySelector(".layout");
+    if (layout2) layout2.style.display = "block";
+    var chaptersWrap = document.getElementById("chapters");
+    if (chaptersWrap) chaptersWrap.style.display = "none";
+  }
+})();
+</script>
+</body>
+</html>
